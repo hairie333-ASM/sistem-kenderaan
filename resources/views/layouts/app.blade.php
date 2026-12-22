@@ -54,7 +54,8 @@
 </head>
 <body class="h-full text-slate-800 antialiased flex flex-col" x-data="{ mobileMenuOpen: false }">
 
-    <!-- Top Demo Role Switcher Bar (Tukar Peranan Ujian) -->
+    @if(app()->environment('local', 'testing'))
+    <!-- Top Demo Role Switcher Bar (Tukar Peranan Ujian - Local/Testing Only) -->
     <div class="no-print bg-slate-900 text-white text-xs px-3 py-1.5 border-b border-slate-700 flex flex-wrap items-center justify-between gap-2 shadow-inner z-50">
         <div class="flex items-center space-x-2">
             <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500 text-slate-950 uppercase tracking-wider">
@@ -86,6 +87,7 @@
             </a>
         </div>
     </div>
+    @endif
 
     <!-- Main Header Bar -->
     <header class="no-print bg-asm-950 text-white sticky top-0 z-40 shadow-md">
