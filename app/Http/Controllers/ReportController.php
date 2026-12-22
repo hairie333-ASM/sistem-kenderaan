@@ -195,21 +195,21 @@ class ReportController extends Controller
                 $data = $this->getVehicleUsageData($request, $startDate, $endDate);
                 $i = 1;
                 foreach ($data as $v) {
-                    fputcsv($handle, [$i++, "{$v->brand} {$v->model}", $v->plate_number, $v->type, $v->status, $v->requests_count, $v->total_km, number_format($v->fuel_cost, 2)]);
+                    fputcsv($handle, $this->sanitizeCsvRow([$i++, "{$v->brand} {$v->model}", $v->plate_number, $v->type, $v->status, $v->requests_count, $v->total_km, number_format($v->fuel_cost, 2)]));
                 }
             } elseif ($type === 'driver_tasks') {
                 fputcsv($handle, ['NO', 'NAMA PEMANDU', 'JAWATAN', 'NO TELEFON', 'STATUS', 'JUMLAH PENUGASAN', 'SELESAI', 'JUMLAH KM']);
                 $data = $this->getDriverTasksData($request, $startDate, $endDate);
                 $i = 1;
                 foreach ($data as $d) {
-                    fputcsv($handle, [$i++, $d->name, $d->position, $d->phone, $d->status, $d->assignments_count, $d->completed_tasks, $d->total_km]);
+                    fputcsv($handle, $this->sanitizeCsvRow([$i++, $d->name, $d->position, $d->phone, $d->status, $d->assignments_count, $d->completed_tasks, $d->total_km]));
                 }
             } elseif ($type === 'fuel') {
                 fputcsv($handle, ['NO', 'TARIKH', 'KENDERAAN', 'PEMANDU', 'STESEN', 'LITER', 'HARGA/LITER', 'JUMLAH (RM)', 'KAEDAH BAYARAN']);
                 $data = $this->getFuelData($request, $startDate, $endDate);
                 $i = 1;
                 foreach ($data as $f) {
-                    fputcsv($handle, [$i++, $f->log_date->format('d/m/Y'), $f->vehicle?->plate_number, $f->driver?->name ?? '-', $f->station_name, $f->liters, $f->price_per_liter, $f->total_amount, $f->payment_method]);
+                    fputcsv($handle, $this->sanitizeCsvRow([$i++, $f->log_date->format('d/m/Y'), $f->vehicle?->plate_number, $f->driver?->name ?? '-', $f->station_name, $f->liters, $f->price_per_liter, $f->total_amount, $f->payment_method]));
                 }
             } else {
                 fputcsv($handle, ['NO', 'MAKLUMAT', 'TARIKH']);
@@ -221,5 +221,19 @@ class ReportController extends Controller
             'Content-Type' => 'text/csv; charset=UTF-8',
             'Content-Disposition' => "attachment; filename=\"{$fileName}\"",
         ]);
+    }
+
+    /**
+     * Prevent CSV/Excel formula injection (CWE-1236) by prefixing dangerous leading characters.
+     */
+    protected function sanitizeCsvRow(array $row): array
+    {
+        return array_map(function ($value) {
+            if (is_string($value) && $value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+                return "'".$value;
+            }
+
+            return $value;
+        }, $row);
     }
 }

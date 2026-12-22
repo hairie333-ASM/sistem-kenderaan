@@ -43,7 +43,7 @@ class UserController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email|max:255',
-            'password' => 'required|string|min:6',
+            'password' => 'required|string|min:8',
             'role' => 'required|in:admin,upf,pemohon,pemandu',
             'department' => 'nullable|string|max:255',
             'position' => 'nullable|string|max:255',
@@ -81,13 +81,17 @@ class UserController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:users,email,'.$user->id,
-            'password' => 'nullable|string|min:6',
+            'password' => 'nullable|string|min:8',
             'role' => 'required|in:admin,upf,pemohon,pemandu',
             'department' => 'nullable|string|max:255',
             'position' => 'nullable|string|max:255',
             'phone' => 'nullable|string|max:50',
             'is_active' => 'nullable|boolean',
         ]);
+
+        if ($user->id === auth()->id() && ! $request->boolean('is_active')) {
+            return redirect()->back()->with('error', 'Anda tidak boleh menyahaktifkan akaun anda sendiri.');
+        }
 
         $updateData = [
             'name' => $validated['name'],

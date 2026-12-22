@@ -30,5 +30,11 @@ services:
         sync: false
       - key: SESSION_DRIVER
         value: cookie
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: SESSION_HTTP_ONLY
+        value: "true"
+      - key: SESSION_SAME_SITE
+        value: "lax"
       - key: RUN_SEEDER
         value: "true"

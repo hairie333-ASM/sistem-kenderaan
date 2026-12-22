@@ -385,8 +385,8 @@
             isShortNotice: false,
             warningMessage: null,
             loading: false,
-            drivers: {!! json_encode($initialDrivers ?? []) !!},
-            vehicles: {!! json_encode($initialVehicles ?? []) !!},
+            drivers: {{ \Illuminate\Support\Js::from($initialDrivers ?? []) }},
+            vehicles: {{ \Illuminate\Support\Js::from($initialVehicles ?? []) }},
 
             init() {
                 this.checkAvailability();

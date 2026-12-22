@@ -104,7 +104,7 @@
                         <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
                             <i class="fa-solid fa-envelope text-sm"></i>
                         </span>
-                        <input type="email" name="email" value="{{ old('email', 'upf@akademisains.gov.my') }}" required autofocus
+                        <input type="email" name="email" value="{{ old('email', app()->environment('local', 'testing') ? 'upf@akademisains.gov.my' : '') }}" required autofocus
                             class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-asm-600 focus:border-asm-600 transition"
                             placeholder="nama@akademisains.gov.my">
                     </div>
@@ -116,11 +116,13 @@
                         <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
                             <i class="fa-solid fa-lock text-sm"></i>
                         </span>
-                        <input type="password" name="password" value="password" required
+                        <input type="password" name="password" value="{{ app()->environment('local', 'testing') ? 'password' : '' }}" required
                             class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-asm-600 focus:border-asm-600 transition"
                             placeholder="••••••••">
                     </div>
-                    <div class="text-[11px] text-slate-400 mt-1">Kata laluan demo lalai: <span class="font-mono text-slate-600">password</span></div>
+                    @if(app()->environment('local', 'testing'))
+                        <div class="text-[11px] text-slate-400 mt-1">Kata laluan demo lalai: <span class="font-mono text-slate-600">password</span></div>
+                    @endif
                 </div>
 
                 <div class="flex items-center justify-between text-xs">
@@ -136,7 +138,8 @@
                 </button>
             </form>
 
-            <!-- Quick Demo 1-Click Login Section -->
+            @if(app()->environment('local', 'testing'))
+            <!-- Quick Demo 1-Click Login Section (Local/Testing Only) -->
             <div class="mt-6 pt-6 border-t border-slate-100">
                 <div class="text-center mb-3">
                     <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 bg-white px-2">
@@ -180,6 +183,7 @@
                     </a>
                 </div>
             </div>
+            @endif
         </div>
 
         <div class="text-center text-xs text-slate-400">

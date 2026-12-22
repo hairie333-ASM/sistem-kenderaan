@@ -226,6 +226,15 @@ class VehicleRequestController extends Controller
         return redirect()->route('requests.show', $vehicleRequest->id)->with('success', $msg);
     }
 
+    protected function authorizeView(VehicleRequest $vehicleRequest): void
+    {
+        $user = Auth::user();
+
+        if ($user->isApplicant() && $vehicleRequest->user_id !== $user->id) {
+            abort(403, 'Anda tidak mempunyai kebenaran untuk melihat permohonan ini.');
+        }
+    }
+
     public function show(int $id): View
     {
         $vehicleRequest = VehicleRequest::with([
@@ -239,6 +248,8 @@ class VehicleRequestController extends Controller
             'assignedBy',
             'cancelledBy',
         ])->findOrFail($id);
+
+        $this->authorizeView($vehicleRequest);
 
         $driverConflict = $vehicleRequest->checkDriverConflict();
         $vehicleConflict = $vehicleRequest->checkVehicleConflict();
@@ -322,6 +333,8 @@ class VehicleRequestController extends Controller
             'returnRecord',
             'assignedBy',
         ])->findOrFail($id);
+
+        $this->authorizeView($vehicleRequest);
 
         return view('requests.print', compact('vehicleRequest'));
     }

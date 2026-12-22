@@ -17,9 +17,29 @@ use Illuminate\View\View;
 
 class HandoverController extends Controller
 {
+    protected function authorizeOperation(VehicleRequest $vehicleRequest): void
+    {
+        $user = Auth::user();
+
+        if ($user->isUpf()) {
+            return;
+        }
+
+        if ($user->isDriver() && $vehicleRequest->assigned_driver_id && $vehicleRequest->assigned_driver_id === $user->driver?->id) {
+            return;
+        }
+
+        if (! $vehicleRequest->need_driver && $vehicleRequest->user_id === $user->id) {
+            return;
+        }
+
+        abort(403, 'Anda tidak mempunyai kebenaran untuk menguruskan operasi serahan/pemulangan ini.');
+    }
+
     public function createHandover(int $requestId): View|RedirectResponse
     {
         $vehicleRequest = VehicleRequest::with(['vehicle', 'driver', 'user', 'handover'])->findOrFail($requestId);
+        $this->authorizeOperation($vehicleRequest);
 
         if (! $vehicleRequest->assigned_vehicle_id) {
             return redirect()->route('requests.show', $vehicleRequest->id)->with('error', 'Sila tetapkan kenderaan terlebih dahulu sebelum membuat serahan.');
@@ -35,6 +55,7 @@ class HandoverController extends Controller
     public function storeHandover(Request $request, int $requestId): RedirectResponse
     {
         $vehicleRequest = VehicleRequest::with(['vehicle', 'driver'])->findOrFail($requestId);
+        $this->authorizeOperation($vehicleRequest);
         $user = Auth::user();
 
         $validated = $request->validate([
@@ -106,6 +127,7 @@ class HandoverController extends Controller
     public function createReturn(int $requestId): View|RedirectResponse
     {
         $vehicleRequest = VehicleRequest::with(['vehicle', 'driver', 'user', 'handover', 'returnRecord'])->findOrFail($requestId);
+        $this->authorizeOperation($vehicleRequest);
 
         if (! $vehicleRequest->handover) {
             return redirect()->route('handovers.create', $vehicleRequest->id)->with('warning', 'Sila rekodkan serahan kenderaan terlebih dahulu sebelum pemulangan.');
@@ -121,6 +143,7 @@ class HandoverController extends Controller
     public function storeReturn(Request $request, int $requestId): RedirectResponse
     {
         $vehicleRequest = VehicleRequest::with(['vehicle', 'driver', 'handover'])->findOrFail($requestId);
+        $this->authorizeOperation($vehicleRequest);
         $user = Auth::user();
 
         $startMileage = $vehicleRequest->handover ? $vehicleRequest->handover->start_mileage : 0;

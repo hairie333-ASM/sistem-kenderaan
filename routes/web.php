@@ -18,11 +18,16 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\VehicleController;
 use App\Http\Controllers\VehicleRequestController;
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
-// Diagnostics & Status
+// Diagnostics & Status (Restricted in production)
 Route::get('/status', function () {
+    if (! app()->environment('local', 'testing') && (! Auth::check() || ! Auth::user()->isAdmin())) {
+        abort(403, 'Akses ditolak.');
+    }
+
     $status = [
         'app' => [
             'name' => config('app.name'),
@@ -46,7 +51,7 @@ Route::get('/status', function () {
         app('encrypter');
         $status['app']['encrypter_ok'] = true;
     } catch (Throwable $e) {
-        $status['app']['encrypter_error'] = $e->getMessage();
+        $status['app']['encrypter_error'] = app()->environment('local', 'testing') ? $e->getMessage() : 'Encrypter error';
     }
 
     try {
@@ -61,7 +66,7 @@ Route::get('/status', function () {
         $status['database']['tables_count'] = count($tables);
         $status['database']['users_count'] = User::count();
     } catch (Throwable $e) {
-        $status['database']['error'] = $e->getMessage();
+        $status['database']['error'] = app()->environment('local', 'testing') ? $e->getMessage() : 'Database connection error';
     }
 
     $allOk = $status['app']['encrypter_ok'] && $status['database']['connected'];
@@ -71,14 +76,16 @@ Route::get('/status', function () {
 
 // Guest Authentication
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('login.post');
 
 // Microsoft 365 Single Sign-On (SSO) for ASM Staff / Pemohon
-Route::get('/auth/m365/redirect', [M365AuthController::class, 'redirect'])->name('auth.m365.redirect');
-Route::get('/auth/m365/callback', [M365AuthController::class, 'callback'])->name('auth.m365.callback');
+Route::get('/auth/m365/redirect', [M365AuthController::class, 'redirect'])->middleware('throttle:30,1')->name('auth.m365.redirect');
+Route::get('/auth/m365/callback', [M365AuthController::class, 'callback'])->middleware('throttle:30,1')->name('auth.m365.callback');
 
-// Fast 1-Click Role Switcher for instant testing
-Route::get('/switch-user/{id}', [AuthController::class, 'switchUser'])->name('switch.user');
+// Fast 1-Click Role Switcher for instant testing (local/testing only)
+if (app()->environment('local', 'testing')) {
+    Route::get('/switch-user/{id}', [AuthController::class, 'switchUser'])->name('switch.user');
+}
 
 // Authenticated Routes
 Route::middleware(['auth'])->group(function () {
@@ -98,7 +105,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/api/check-availability', [VehicleRequestController::class, 'checkAvailability'])->name('requests.check-availability');
 
     // Driver Specific Actions
-    Route::prefix('pemandu')->name('driver.')->group(function () {
+    Route::middleware(['role:pemandu,upf,admin'])->prefix('pemandu')->name('driver.')->group(function () {
         Route::get('/tugasan', [DriverTaskController::class, 'myTasks'])->name('tasks');
         Route::post('/tugasan/{id}/terima', [DriverTaskController::class, 'acceptTask'])->name('tasks.accept');
         Route::post('/tugasan/{id}/mula', [DriverTaskController::class, 'startTrip'])->name('tasks.start');

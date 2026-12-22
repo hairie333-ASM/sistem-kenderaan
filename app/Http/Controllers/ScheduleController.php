@@ -119,7 +119,7 @@ class ScheduleController extends Controller
 
             $index = 1;
             foreach ($records as $item) {
-                fputcsv($handle, [
+                fputcsv($handle, $this->sanitizeCsvRow([
                     $index++,
                     $item->request_number,
                     $item->start_date->format('d/m/Y'),
@@ -132,7 +132,7 @@ class ScheduleController extends Controller
                     $item->vehicle ? "{$item->vehicle->brand} {$item->vehicle->model}" : 'Belum Ditetapkan',
                     $item->vehicle?->plate_number ?? '-',
                     $item->status_badge['label'],
-                ]);
+                ]));
             }
 
             fclose($handle);
@@ -140,6 +140,20 @@ class ScheduleController extends Controller
             'Content-Type' => 'text/csv; charset=UTF-8',
             'Content-Disposition' => "attachment; filename=\"{$fileName}\"",
         ]);
+    }
+
+    /**
+     * Prevent CSV/Excel formula injection (CWE-1236) by prefixing dangerous leading characters.
+     */
+    protected function sanitizeCsvRow(array $row): array
+    {
+        return array_map(function ($value) {
+            if (is_string($value) && $value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+                return "'".$value;
+            }
+
+            return $value;
+        }, $row);
     }
 
     /**

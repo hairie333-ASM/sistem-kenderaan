@@ -75,14 +75,25 @@ class DriverTaskController extends Controller
         return view('driver.tasks', compact('driver', 'todayTasks', 'upcomingTasks', 'completedTasks'));
     }
 
-    public function acceptTask(int $id): RedirectResponse
+    protected function authorizeTask(VehicleRequest $vehicleRequest): void
     {
-        $driver = $this->getDriver();
-        $vehicleRequest = VehicleRequest::findOrFail($id);
+        $user = Auth::user();
 
-        if ($driver && $vehicleRequest->assigned_driver_id !== $driver->id && ! Auth::user()->isAdmin()) {
+        if ($user->isUpf()) {
+            return;
+        }
+
+        $driver = $this->getDriver();
+        if (! $user->isDriver() || ! $driver || $vehicleRequest->assigned_driver_id !== $driver->id) {
             abort(403, 'Tugasan ini bukan ditugaskan kepada anda.');
         }
+    }
+
+    public function acceptTask(int $id): RedirectResponse
+    {
+        $vehicleRequest = VehicleRequest::findOrFail($id);
+
+        $this->authorizeTask($vehicleRequest);
 
         $vehicleRequest->update([
             'status' => 'driver_accepted',
@@ -112,12 +123,9 @@ class DriverTaskController extends Controller
 
     public function startTrip(int $id): RedirectResponse
     {
-        $driver = $this->getDriver();
         $vehicleRequest = VehicleRequest::findOrFail($id);
 
-        if ($driver && $vehicleRequest->assigned_driver_id !== $driver->id && ! Auth::user()->isAdmin()) {
-            abort(403, 'Tugasan ini bukan ditugaskan kepada anda.');
-        }
+        $this->authorizeTask($vehicleRequest);
 
         $vehicleRequest->update([
             'status' => 'in_progress',
@@ -142,12 +150,9 @@ class DriverTaskController extends Controller
 
     public function completeTrip(int $id): RedirectResponse
     {
-        $driver = $this->getDriver();
         $vehicleRequest = VehicleRequest::findOrFail($id);
 
-        if ($driver && $vehicleRequest->assigned_driver_id !== $driver->id && ! Auth::user()->isAdmin()) {
-            abort(403, 'Tugasan ini bukan ditugaskan kepada anda.');
-        }
+        $this->authorizeTask($vehicleRequest);
 
         $vehicleRequest->update([
             'status' => 'completed',

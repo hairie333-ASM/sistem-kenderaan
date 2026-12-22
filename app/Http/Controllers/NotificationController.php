@@ -22,7 +22,11 @@ class NotificationController extends Controller
         $notification->update(['is_read' => true]);
 
         if ($notification->link) {
-            return redirect($notification->link);
+            $link = (string) $notification->link;
+            $appUrl = rtrim((string) config('app.url'), '/');
+            if (str_starts_with($link, '/') || ($appUrl !== '' && str_starts_with($link, $appUrl))) {
+                return redirect()->to($link);
+            }
         }
 
         return redirect()->back();
