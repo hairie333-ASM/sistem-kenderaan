@@ -197,10 +197,19 @@ HTML;
     public function importSmartPayPreview(Request $request, SmartPayImportService $importer): View|RedirectResponse
     {
         $request->validate([
-            'smartpay_file' => 'required|file|mimes:xls,xlsx,csv,txt|max:5120',
+            'smartpay_file' => 'required|file|max:5120',
         ]);
 
-        $previewRows = $importer->parseFile($request->file('smartpay_file'));
+        $file = $request->file('smartpay_file');
+        $ext = strtolower($file->getClientOriginalExtension());
+
+        if (! in_array($ext, ['xls', 'xlsx', 'csv', 'txt'], true)) {
+            return redirect()->route('fuel.import')->withErrors([
+                'smartpay_file' => 'Format fail tidak disokong. Sila muat naik fail berformat .xls, .xlsx, .csv, atau .txt.',
+            ]);
+        }
+
+        $previewRows = $importer->parseFile($file);
 
         if (empty($previewRows)) {
             return redirect()->route('fuel.import')->withErrors([
