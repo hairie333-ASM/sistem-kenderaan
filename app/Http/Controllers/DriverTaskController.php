@@ -83,7 +83,7 @@ class DriverTaskController extends Controller
             return;
         }
 
-        if (! $vehicleRequest->need_driver && $vehicleRequest->user_id === $user->id) {
+        if ((! $vehicleRequest->assigned_driver_id || ! $vehicleRequest->need_driver) && $vehicleRequest->user_id === $user->id) {
             return;
         }
 

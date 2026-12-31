@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Driver;
 use App\Models\Notification;
 use App\Models\User;
 use App\Models\VehicleRequest;
@@ -129,6 +130,13 @@ class SecurityHardeningTest extends TestCase
             'is_active' => true,
         ]);
 
+        $driver = Driver::create([
+            'driver_code' => 'DRV-99',
+            'name' => 'Pemandu Ujian',
+            'phone' => '012-9999999',
+            'status' => 'Available',
+        ]);
+
         $vehicleRequest = VehicleRequest::create([
             'request_number' => 'UPF-2026-9998',
             'user_id' => $applicant->id,
@@ -143,6 +151,7 @@ class SecurityHardeningTest extends TestCase
             'origin' => 'ASM',
             'destination' => 'KL',
             'purpose' => 'Urusan Rasmi',
+            'assigned_driver_id' => $driver->id,
             'status' => 'assigned',
         ]);
 

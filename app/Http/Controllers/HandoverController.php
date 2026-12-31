@@ -29,7 +29,7 @@ class HandoverController extends Controller
             return;
         }
 
-        if (! $vehicleRequest->need_driver && $vehicleRequest->user_id === $user->id) {
+        if ((! $vehicleRequest->assigned_driver_id || ! $vehicleRequest->need_driver) && $vehicleRequest->user_id === $user->id) {
             return;
         }
 
@@ -133,7 +133,7 @@ class HandoverController extends Controller
             return redirect()->route('requests.show', $vehicleRequest->id)->with('error', 'Kenderaan belum ditetapkan lagi.');
         }
 
-        if (! $vehicleRequest->handover && $vehicleRequest->need_driver) {
+        if (! $vehicleRequest->handover && $vehicleRequest->need_driver && $vehicleRequest->assigned_driver_id) {
             return redirect()->route('handovers.create', $vehicleRequest->id)->with('warning', 'Sila rekodkan serahan kenderaan terlebih dahulu sebelum pemulangan.');
         }
 
