@@ -424,7 +424,7 @@
                     <span class="w-6 h-6 rounded-lg bg-sky-600 text-white flex items-center justify-center text-xs">C</span>
                     BAHAGIAN C - SERAHAN KENDERAAN (AMBIL)
                 </h2>
-                @if(!$vehicleRequest->handover && in_array($vehicleRequest->status, ['assigned', 'driver_accepted', 'in_progress']))
+                @if(!$vehicleRequest->handover && in_array($vehicleRequest->status, ['assigned', 'driver_accepted', 'in_progress']) && (auth()->user()->isUpf() || auth()->user()->isDriver() || $isSelfDriveApplicant))
                     <a href="{{ route('handovers.create', $vehicleRequest->id) }}" class="text-xs font-bold text-sky-600 hover:underline">
                         + Rekod Serahan
                     </a>
@@ -492,7 +492,7 @@
                     <span class="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs">D</span>
                     BAHAGIAN D - PEMULANGAN KENDERAAN (PULANG)
                 </h2>
-                @if(!$vehicleRequest->returnRecord && ($vehicleRequest->handover || ($isSelfDriveApplicant && $vehicleRequest->assigned_vehicle_id)))
+                @if(!$vehicleRequest->returnRecord && ($vehicleRequest->handover || ($isSelfDriveApplicant && $vehicleRequest->assigned_vehicle_id)) && (auth()->user()->isUpf() || auth()->user()->isDriver() || $isSelfDriveApplicant))
                     <a href="{{ route('handovers.return.create', $vehicleRequest->id) }}" class="text-xs font-bold text-teal-600 hover:underline">
                         + Rekod Pemulangan
                     </a>
