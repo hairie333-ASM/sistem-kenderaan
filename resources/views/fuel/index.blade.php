@@ -18,9 +18,14 @@
             </p>
         </div>
 
-        <a href="{{ route('fuel.create') }}" class="px-4 py-2.5 rounded-xl bg-asm-950 hover:bg-asm-900 text-white font-black text-xs shadow-md transition flex items-center gap-1.5 self-start sm:self-auto">
-            <i class="fa-solid fa-circle-plus"></i> + Rekod Isian Minyak
-        </a>
+        <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <a href="{{ route('fuel.import') }}" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-md transition flex items-center gap-1.5">
+                <i class="fa-solid fa-file-excel"></i> Import SmartPay (.xls)
+            </a>
+            <a href="{{ route('fuel.create') }}" class="px-4 py-2.5 rounded-xl bg-asm-950 hover:bg-asm-900 text-white font-black text-xs shadow-md transition flex items-center gap-1.5">
+                <i class="fa-solid fa-circle-plus"></i> + Rekod Isian Minyak
+            </a>
+        </div>
     </div>
 
     <!-- Stats Bar -->
@@ -122,7 +127,6 @@
                             <td class="p-3 whitespace-nowrap">
                                 <span class="font-bold text-slate-900">{{ $log->liters }} L</span>
                                 <span class="text-slate-500 text-[10px]">({{ $log->fuel_type }})</span>
-                                <div class="text-[10px] text-slate-400">@ RM {{ number_format($log->price_per_liter, 2) }}/L</div>
                             </td>
                             <td class="p-3 whitespace-nowrap font-mono font-black text-sm text-slate-900">
                                 RM {{ number_format($log->total_amount, 2) }}

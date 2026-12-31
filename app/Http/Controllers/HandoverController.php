@@ -129,7 +129,11 @@ class HandoverController extends Controller
         $vehicleRequest = VehicleRequest::with(['vehicle', 'driver', 'user', 'handover', 'returnRecord'])->findOrFail($requestId);
         $this->authorizeOperation($vehicleRequest);
 
-        if (! $vehicleRequest->handover) {
+        if (! $vehicleRequest->assigned_vehicle_id) {
+            return redirect()->route('requests.show', $vehicleRequest->id)->with('error', 'Kenderaan belum ditetapkan lagi.');
+        }
+
+        if (! $vehicleRequest->handover && $vehicleRequest->need_driver) {
             return redirect()->route('handovers.create', $vehicleRequest->id)->with('warning', 'Sila rekodkan serahan kenderaan terlebih dahulu sebelum pemulangan.');
         }
 
@@ -146,7 +150,9 @@ class HandoverController extends Controller
         $this->authorizeOperation($vehicleRequest);
         $user = Auth::user();
 
-        $startMileage = $vehicleRequest->handover ? $vehicleRequest->handover->start_mileage : 0;
+        $startMileage = $vehicleRequest->handover
+            ? $vehicleRequest->handover->start_mileage
+            : ($vehicleRequest->vehicle?->current_mileage ?? 0);
 
         $validated = $request->validate([
             'returned_by_name' => 'required|string|max:255',

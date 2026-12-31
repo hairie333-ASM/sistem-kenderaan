@@ -7,6 +7,7 @@ use App\Models\Driver;
 use App\Models\FuelLog;
 use App\Models\Vehicle;
 use App\Models\VehicleRequest;
+use App\Services\SmartPayImportService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -71,7 +72,7 @@ class FuelLogController extends Controller
             'station_name' => 'required|string|max:100',
             'fuel_type' => 'required|string|max:50',
             'liters' => 'required|numeric|min:0.1',
-            'price_per_liter' => 'required|numeric|min:0.01',
+            'price_per_liter' => 'nullable|numeric|min:0',
             'total_amount' => 'required|numeric|min:0.01',
             'mileage_at_fill' => 'nullable|integer|min:0',
             'payment_method' => 'required|string|max:50',
@@ -85,6 +86,9 @@ class FuelLogController extends Controller
             $receiptPath = $request->file('receipt_photo')->store('receipts', 'public');
         }
 
+        $pricePerLiter = $validated['price_per_liter']
+            ?? ($validated['liters'] > 0 ? round($validated['total_amount'] / $validated['liters'], 2) : 0);
+
         $fuelLog = FuelLog::create([
             'vehicle_id' => $validated['vehicle_id'],
             'driver_id' => $validated['driver_id'] ?? null,
@@ -94,7 +98,7 @@ class FuelLogController extends Controller
             'station_name' => $validated['station_name'],
             'fuel_type' => $validated['fuel_type'],
             'liters' => $validated['liters'],
-            'price_per_liter' => $validated['price_per_liter'],
+            'price_per_liter' => $pricePerLiter,
             'total_amount' => $validated['total_amount'],
             'mileage_at_fill' => $validated['mileage_at_fill'] ?? null,
             'payment_method' => $validated['payment_method'],
@@ -112,5 +116,93 @@ class FuelLogController extends Controller
         );
 
         return redirect()->route('fuel.index')->with('success', 'Rekod pembelian minyak dan resit berjaya disimpan.');
+    }
+
+    /**
+     * Show SmartPay Excel (.xls/.xlsx/.csv) import page.
+     */
+    public function importSmartPayView(): View
+    {
+        return view('fuel.import', ['previewRows' => null]);
+    }
+
+    /**
+     * Parse and preview SmartPay Excel/CSV transactions before importing.
+     */
+    public function importSmartPayPreview(Request $request, SmartPayImportService $importer): View|RedirectResponse
+    {
+        $request->validate([
+            'smartpay_file' => 'required|file|mimes:xls,xlsx,csv,txt|max:5120',
+        ]);
+
+        $previewRows = $importer->parseFile($request->file('smartpay_file'));
+
+        if (empty($previewRows)) {
+            return redirect()->route('fuel.import')->withErrors([
+                'smartpay_file' => 'Tiada transaksi SmartPay yang sah ditemui dalam fail yang dimuat naik. Sila pastikan format fail daripada portal SmartPay Petronas mengandungi lajur Tarikh, No. Kenderaan, Liter (Qty) dan Jumlah (RM).',
+            ]);
+        }
+
+        $importableRows = array_values(array_filter($previewRows, fn ($r) => $r['can_import']));
+        session(['smartpay_import_rows' => $importableRows]);
+
+        return view('fuel.import', compact('previewRows'));
+    }
+
+    /**
+     * Persist confirmed SmartPay fuel log rows to the database.
+     */
+    public function importSmartPayProcess(Request $request): RedirectResponse
+    {
+        $rows = session()->pull('smartpay_import_rows', []);
+
+        if (empty($rows)) {
+            return redirect()->route('fuel.import')->with('error', 'Tiada rekod SmartPay untuk diimport atau sesi pratonton telah tamat.');
+        }
+
+        $imported = 0;
+        foreach ($rows as $row) {
+            $liters = (float) ($row['liters'] ?? 0);
+            $amount = (float) ($row['total_amount'] ?? 0);
+            if (empty($row['vehicle_id']) || $liters <= 0 || $amount <= 0) {
+                continue;
+            }
+
+            // Guard against race-condition duplicates
+            $exists = FuelLog::where('vehicle_id', $row['vehicle_id'])
+                ->whereDate('log_date', $row['log_date'])
+                ->where('total_amount', $amount)
+                ->where('liters', $liters)
+                ->exists();
+
+            if ($exists) {
+                continue;
+            }
+
+            FuelLog::create([
+                'vehicle_id' => $row['vehicle_id'],
+                'driver_id' => $row['driver_id'] ?? null,
+                'log_date' => $row['log_date'],
+                'log_time' => $row['log_time'] ?? '00:00',
+                'station_name' => $row['station_name'] ?? 'Stesen PETRONAS SmartPay',
+                'fuel_type' => $row['fuel_type'] ?? 'RON95',
+                'liters' => $liters,
+                'price_per_liter' => round($amount / $liters, 2),
+                'total_amount' => $amount,
+                'mileage_at_fill' => $row['mileage_at_fill'] ?? null,
+                'payment_method' => 'Kad Inden',
+                'receipt_number' => $row['receipt_number'] ?? null,
+                'remarks' => 'Diimport daripada penyata PETRONAS SmartPay',
+            ]);
+            $imported++;
+        }
+
+        AuditLog::record(
+            'Import SmartPay',
+            'Bahan Api',
+            "Mengimport {$imported} rekod pengisian minyak daripada dokumen PETRONAS SmartPay."
+        );
+
+        return redirect()->route('fuel.index')->with('success', "Berjaya mengimport {$imported} rekod pengisian minyak daripada SmartPay Petronas.");
     }
 }

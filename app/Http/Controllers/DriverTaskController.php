@@ -83,6 +83,10 @@ class DriverTaskController extends Controller
             return;
         }
 
+        if (! $vehicleRequest->need_driver && $vehicleRequest->user_id === $user->id) {
+            return;
+        }
+
         $driver = $this->getDriver();
         if (! $user->isDriver() || ! $driver || $vehicleRequest->assigned_driver_id !== $driver->id) {
             abort(403, 'Tugasan ini bukan ditugaskan kepada anda.');

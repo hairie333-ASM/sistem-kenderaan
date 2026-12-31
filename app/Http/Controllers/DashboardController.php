@@ -145,12 +145,18 @@ class DashboardController extends Controller
             ->where('status', 'completed')
             ->count();
 
+        $unreadNotifications = $user->notifications()
+            ->where('is_read', false)
+            ->take(5)
+            ->get();
+
         return view('dashboard.pemohon', compact(
             'myRequests',
             'pendingCount',
             'approvedCount',
             'inProgressCount',
-            'completedCount'
+            'completedCount',
+            'unreadNotifications'
         ));
     }
 

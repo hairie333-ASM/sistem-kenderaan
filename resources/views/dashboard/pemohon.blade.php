@@ -30,6 +30,43 @@
         </div>
     </div>
 
+    <!-- Yellow Highlight Banner for UPF Feedback Notifications -->
+    @if(isset($unreadNotifications) && $unreadNotifications->isNotEmpty())
+        <div class="rounded-2xl bg-amber-50 border-2 border-amber-400 shadow-sm p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-amber-400 text-slate-950 font-black text-xs animate-pulse">
+                        <i class="fa-solid fa-bell"></i>
+                    </span>
+                    <div>
+                        <h2 class="text-sm font-black text-amber-950 uppercase tracking-wide">
+                            Notifikasi Maklum Balas UPF ({{ $unreadNotifications->count() }} Baharu)
+                        </h2>
+                        <p class="text-[11px] text-amber-800">Semak pengesahan kenderaan, penetapan pemandu, atau status pandu sendiri anda.</p>
+                    </div>
+                </div>
+                <form method="POST" action="{{ route('notifications.read-all') }}">
+                    @csrf
+                    <button type="submit" class="px-3 py-1.5 rounded-xl bg-amber-200 hover:bg-amber-300 text-amber-950 font-bold text-[11px] transition">
+                        Tanda Semua Dibaca
+                    </button>
+                </form>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                @foreach($unreadNotifications as $notif)
+                    <a href="{{ route('notifications.read', $notif->id) }}" class="block p-3 rounded-xl bg-white hover:bg-amber-100/70 border border-amber-300 transition shadow-sm">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-black text-slate-900">{{ $notif->title }}</span>
+                            <span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-black text-[9px] uppercase shrink-0">Baharu</span>
+                        </div>
+                        <p class="text-[11px] text-slate-600 mt-1 line-clamp-2">{{ $notif->message }}</p>
+                        <div class="text-[10px] text-amber-700 font-semibold mt-1">{{ $notif->created_at->diffForHumans() }}</div>
+                    </a>
+                @endforeach
+            </div>
+        </div>
+    @endif
+
     <!-- Quick Metrics -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">

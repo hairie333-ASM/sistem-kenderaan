@@ -174,9 +174,9 @@
                     </a>
                 @endif
 
-                @if($vehicleRequest->handover && !$vehicleRequest->returnRecord)
+                @if(($vehicleRequest->handover || ($isSelfDriveApplicant && $vehicleRequest->assigned_vehicle_id)) && !$vehicleRequest->returnRecord)
                     <a href="{{ route('handovers.return.create', $vehicleRequest->id) }}" class="px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow transition">
-                        <i class="fa-solid fa-rotate-left mr-1"></i> Rekod Pulang / Meter Akhir
+                        <i class="fa-solid fa-rotate-left mr-1"></i> Rekod Pemulangan (Bahagian D)
                     </a>
                 @endif
 
@@ -492,7 +492,7 @@
                     <span class="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs">D</span>
                     BAHAGIAN D - PEMULANGAN KENDERAAN (PULANG)
                 </h2>
-                @if(!$vehicleRequest->returnRecord && $vehicleRequest->handover)
+                @if(!$vehicleRequest->returnRecord && ($vehicleRequest->handover || ($isSelfDriveApplicant && $vehicleRequest->assigned_vehicle_id)))
                     <a href="{{ route('handovers.return.create', $vehicleRequest->id) }}" class="text-xs font-bold text-teal-600 hover:underline">
                         + Rekod Pemulangan
                     </a>

@@ -213,6 +213,7 @@
                     <!-- 2. Permohonan Kenderaan (Dropdown) -->
                     @php
                         $pendingCount = \App\Models\VehicleRequest::whereIn('status', ['submitted', 'under_review'])->count();
+                        $pemohonUnreadCount = auth()->user()->isApplicant() ? auth()->user()->unreadNotificationsCount() : 0;
                         $isRequestsActive = request()->routeIs('requests.*') && !request()->routeIs('requests.create');
                     @endphp
                     <div class="relative">
@@ -225,6 +226,8 @@
                             <span>Permohonan</span>
                             @if($pendingCount > 0 && (auth()->user()->isUpf() || auth()->user()->isAdmin()))
                                 <span class="px-1.5 py-0.2 rounded-full text-[10px] font-black bg-amber-400 text-slate-950">{{ $pendingCount }}</span>
+                            @elseif($pemohonUnreadCount > 0 && auth()->user()->isApplicant())
+                                <span class="px-1.5 py-0.2 rounded-full text-[10px] font-black bg-amber-400 text-slate-950 animate-pulse" title="Notifikasi maklum balas baharu daripada UPF">{{ $pemohonUnreadCount }}</span>
                             @endif
                             <i class="fa-solid fa-chevron-down text-[10px] opacity-70 ml-0.5 transition-transform duration-200" :class="{ 'rotate-180': activeMenu === 'requests' }"></i>
                         </button>

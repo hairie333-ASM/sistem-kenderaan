@@ -104,10 +104,10 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/permohonan/{id}/cetak', [VehicleRequestController::class, 'printForm'])->name('requests.print');
     Route::post('/api/check-availability', [VehicleRequestController::class, 'checkAvailability'])->name('requests.check-availability');
 
-    // Driver Specific Actions
-    Route::middleware(['role:pemandu,upf,admin'])->prefix('pemandu')->name('driver.')->group(function () {
-        Route::get('/tugasan', [DriverTaskController::class, 'myTasks'])->name('tasks');
-        Route::post('/tugasan/{id}/terima', [DriverTaskController::class, 'acceptTask'])->name('tasks.accept');
+    // Driver Specific Actions (Controller enforces driver/UPF/self-drive owner)
+    Route::prefix('pemandu')->name('driver.')->group(function () {
+        Route::get('/tugasan', [DriverTaskController::class, 'myTasks'])->name('tasks')->middleware('role:pemandu,upf,admin');
+        Route::post('/tugasan/{id}/terima', [DriverTaskController::class, 'acceptTask'])->name('tasks.accept')->middleware('role:pemandu,upf,admin');
         Route::post('/tugasan/{id}/mula', [DriverTaskController::class, 'startTrip'])->name('tasks.start');
         Route::post('/tugasan/{id}/selesai', [DriverTaskController::class, 'completeTrip'])->name('tasks.complete');
     });
@@ -147,15 +147,20 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/', [FuelLogController::class, 'index'])->name('index');
         Route::get('/tambah', [FuelLogController::class, 'create'])->name('create');
         Route::post('/', [FuelLogController::class, 'store'])->name('store');
+        Route::get('/import-smartpay', [FuelLogController::class, 'importSmartPayView'])->name('import');
+        Route::post('/import-smartpay/preview', [FuelLogController::class, 'importSmartPayPreview'])->name('import.preview');
+        Route::post('/import-smartpay/process', [FuelLogController::class, 'importSmartPayProcess'])->name('import.process');
     });
 
-    // Incidents & Damage Reports (Laporan Kerosakan - Pemandu & UPF/Admin)
-    Route::middleware(['role:pemandu,upf,admin'])->prefix('insiden')->name('incidents.')->group(function () {
-        Route::get('/', [IncidentController::class, 'index'])->name('index');
+    // Incidents & Damage Reports (Laporan Kerosakan - Pemandu, UPF/Admin & Pemohon Pandu Sendiri)
+    Route::prefix('insiden')->name('incidents.')->group(function () {
         Route::get('/lapor', [IncidentController::class, 'create'])->name('create');
         Route::post('/', [IncidentController::class, 'store'])->name('store');
-        Route::get('/{id}', [IncidentController::class, 'show'])->name('show');
-        Route::post('/{id}/kemaskini', [IncidentController::class, 'updateStatus'])->name('update-status');
+        Route::middleware(['role:pemandu,upf,admin'])->group(function () {
+            Route::get('/', [IncidentController::class, 'index'])->name('index');
+            Route::get('/{id}', [IncidentController::class, 'show'])->name('show');
+            Route::post('/{id}/kemaskini', [IncidentController::class, 'updateStatus'])->name('update-status');
+        });
     });
 
     // Master Data Kenderaan (Vehicle Master - Pemandu, UPF & Admin)

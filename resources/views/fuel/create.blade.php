@@ -3,7 +3,7 @@
 @section('title', 'Rekod Isian Minyak & Resit')
 
 @section('content')
-<div class="max-w-3xl mx-auto space-y-6" x-data="fuelCalculation()">
+<div class="max-w-3xl mx-auto space-y-6">
     <div>
         <a href="{{ route('fuel.index') }}" class="text-xs font-bold text-asm-600 hover:text-asm-800 flex items-center mb-1">
             <i class="fa-solid fa-arrow-left mr-1"></i> Kembali ke Log Minyak
@@ -89,8 +89,8 @@
             </div>
         </div>
 
-        <!-- Liter, Harga, Jumlah (Auto Calculated) -->
-        <div class="p-5 rounded-2xl bg-amber-50/70 border-2 border-amber-300 space-y-4">
+        <!-- Jenis Minyak, Liter & Jumlah Pengisian (RM) -->
+        <div class="p-5 rounded-2xl bg-amber-50/70 border-2 border-amber-300">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                     <label class="block font-bold text-slate-700 uppercase text-[10px] mb-1">Jenis Minyak</label>
@@ -103,23 +103,17 @@
 
                 <div>
                     <label class="block font-bold text-slate-700 uppercase text-[10px] mb-1">Liter Bahan Api <span class="text-rose-500">*</span></label>
-                    <input type="number" step="0.01" name="liters" x-model.number="liters" @input="calculateTotal()" required
+                    <input type="number" step="0.01" name="liters" value="{{ old('liters') }}" placeholder="Cth: 35.50" required
                         class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-mono font-bold text-sm">
                 </div>
 
                 <div>
-                    <label class="block font-bold text-slate-700 uppercase text-[10px] mb-1">Harga Seliter (RM)</label>
-                    <input type="number" step="0.01" name="price_per_liter" x-model.number="pricePerLiter" @input="calculateTotal()" required
-                        class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-mono text-sm">
-                </div>
-            </div>
-
-            <div class="flex items-center justify-between pt-2 border-t border-amber-200">
-                <span class="font-black text-amber-950 uppercase text-xs">JUMLAH BAYARAN (RM):</span>
-                <div class="flex items-center space-x-2">
-                    <span class="text-xs font-bold text-slate-500">RM</span>
-                    <input type="number" step="0.01" name="total_amount" x-model.number="totalAmount" required
-                        class="w-36 px-3 py-2 rounded-xl border border-amber-400 bg-white font-mono font-black text-lg text-slate-900 text-right">
+                    <label class="block font-bold text-slate-700 uppercase text-[10px] mb-1">Harga / Jumlah Pengisian (RM) <span class="text-rose-500">*</span></label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-xs font-bold text-slate-500">RM</span>
+                        <input type="number" step="0.01" name="total_amount" value="{{ old('total_amount') }}" placeholder="0.00" required
+                            class="w-full pl-10 pr-3 py-2.5 rounded-xl border border-amber-400 bg-white font-mono font-black text-sm text-slate-900">
+                    </div>
                 </div>
             </div>
         </div>
@@ -161,19 +155,4 @@
         </div>
     </form>
 </div>
-
-@push('scripts')
-<script>
-    function fuelCalculation() {
-        return {
-            liters: 35.00,
-            pricePerLiter: 2.05,
-            totalAmount: 71.75,
-            calculateTotal() {
-                this.totalAmount = parseFloat((this.liters * this.pricePerLiter).toFixed(2));
-            }
-        }
-    }
-</script>
-@endpush
 @endsection

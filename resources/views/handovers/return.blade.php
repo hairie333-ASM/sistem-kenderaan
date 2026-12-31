@@ -32,7 +32,7 @@
         </div>
         <div>
             <span class="text-slate-400 font-bold uppercase text-[9px]">Meter Semasa Ambil</span>
-            <div class="font-mono font-bold text-slate-900">{{ number_format($vehicleRequest->handover?->start_mileage ?? 0) }} KM</div>
+            <div class="font-mono font-bold text-slate-900">{{ number_format($vehicleRequest->handover?->start_mileage ?? $vehicleRequest->vehicle?->current_mileage ?? 0) }} KM</div>
         </div>
     </div>
 
@@ -66,7 +66,7 @@
                 <div>
                     <label class="block font-bold text-slate-700 uppercase text-[10px] mb-1">Meter Awal (KM)</label>
                     <div class="font-mono font-black text-lg text-slate-700 p-2.5 bg-white rounded-xl border border-emerald-200">
-                        {{ number_format($vehicleRequest->handover?->start_mileage ?? 0) }}
+                        {{ number_format($vehicleRequest->handover?->start_mileage ?? $vehicleRequest->vehicle?->current_mileage ?? 0) }}
                     </div>
                 </div>
 
@@ -219,7 +219,7 @@
 @push('scripts')
 <script>
     function returnCalculation() {
-        const start = {{ $vehicleRequest->handover?->start_mileage ?? 0 }};
+        const start = {{ $vehicleRequest->handover?->start_mileage ?? $vehicleRequest->vehicle?->current_mileage ?? 0 }};
         return {
             startMileage: start,
             returnMileage: start + 75,

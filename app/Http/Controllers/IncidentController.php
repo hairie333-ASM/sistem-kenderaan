@@ -47,11 +47,27 @@ class IncidentController extends Controller
         return view('incidents.index', compact('incidents', 'vehicles', 'stats'));
     }
 
+    protected function authorizeIncidentReport(Request $request): void
+    {
+        $user = Auth::user();
+        if (! $user->isApplicant()) {
+            return;
+        }
+
+        $requestId = $request->input('request_id');
+        if ($requestId) {
+            $vehicleRequest = VehicleRequest::find($requestId);
+            if ($vehicleRequest && ! $vehicleRequest->need_driver && $vehicleRequest->user_id === $user->id) {
+                return;
+            }
+        }
+
+        abort(403, 'Laporan kerosakan hanya boleh dibuat oleh pemandu kenderaan, pemohon pandu sendiri, atau pihak UPF.');
+    }
+
     public function create(Request $request): View
     {
-        if (Auth::user()->isApplicant()) {
-            abort(403, 'Laporan kerosakan hanya boleh dibuat oleh pemandu kenderaan atau pihak UPF.');
-        }
+        $this->authorizeIncidentReport($request);
 
         $vehicles = Vehicle::orderBy('brand')->get();
         $drivers = Driver::orderBy('name')->get();
@@ -71,9 +87,7 @@ class IncidentController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        if (Auth::user()->isApplicant()) {
-            abort(403, 'Laporan kerosakan hanya boleh dibuat oleh pemandu kenderaan atau pihak UPF.');
-        }
+        $this->authorizeIncidentReport($request);
         $validated = $request->validate([
             'vehicle_id' => 'required|exists:vehicles,id',
             'driver_id' => 'nullable|exists:drivers,id',
@@ -131,6 +145,10 @@ class IncidentController extends Controller
             'Insiden',
             "Laporan isu {$reportNumber} ({$validated['incident_type']}) bagi kenderaan {$vehicle?->plate_number} telah dihantar."
         );
+
+        if (Auth::user()->isApplicant() && ! empty($validated['request_id'])) {
+            return redirect()->route('requests.show', $validated['request_id'])->with('success', "Laporan ({$reportNumber}) berjaya dihantar kepada Unit Pengurusan Fasiliti (UPF).");
+        }
 
         return redirect()->route('incidents.show', $incident->id)->with('success', "Laporan ({$reportNumber}) berjaya dihantar kepada Unit Pengurusan Fasiliti (UPF).");
     }
