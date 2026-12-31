@@ -35,7 +35,10 @@
                     Menyokong format <strong>.xls</strong>, <strong>.xlsx</strong>, dan <strong>.csv</strong> (Maksimum 5MB). Sistem memadankan no. pendaftaran kenderaan secara automatik dan mengelakkan rekod pendua.
                 </div>
             </div>
-            <div class="flex md:justify-end">
+            <div class="flex flex-wrap items-center gap-2 md:justify-end">
+                <a href="{{ route('fuel.import.sample') }}" class="w-full md:w-auto px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold shadow-sm transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-download text-emerald-600"></i> Muat Turun Contoh (.xls)
+                </a>
                 <button type="submit" class="w-full md:w-auto px-5 py-3 rounded-xl bg-asm-950 hover:bg-asm-900 text-white font-black shadow transition flex items-center justify-center gap-2">
                     <i class="fa-solid fa-magnifying-glass"></i> Semak & Pratonton Data
                 </button>

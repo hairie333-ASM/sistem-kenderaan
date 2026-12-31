@@ -19,6 +19,9 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <a href="{{ route('fuel.import.sample') }}" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-bold text-xs shadow-sm transition flex items-center gap-1.5" title="Muat turun contoh fail Excel SmartPay">
+                <i class="fa-solid fa-download text-emerald-600"></i> Contoh .xls
+            </a>
             <a href="{{ route('fuel.import') }}" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-md transition flex items-center gap-1.5">
                 <i class="fa-solid fa-file-excel"></i> Import SmartPay (.xls)
             </a>

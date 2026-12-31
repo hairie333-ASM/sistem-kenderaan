@@ -148,6 +148,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/tambah', [FuelLogController::class, 'create'])->name('create');
         Route::post('/', [FuelLogController::class, 'store'])->name('store');
         Route::get('/import-smartpay', [FuelLogController::class, 'importSmartPayView'])->name('import');
+        Route::get('/import-smartpay/contoh', [FuelLogController::class, 'downloadSmartPaySample'])->name('import.sample');
         Route::post('/import-smartpay/preview', [FuelLogController::class, 'importSmartPayPreview'])->name('import.preview');
         Route::post('/import-smartpay/process', [FuelLogController::class, 'importSmartPayProcess'])->name('import.process');
     });

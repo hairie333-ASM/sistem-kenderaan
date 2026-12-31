@@ -223,4 +223,22 @@ HTML;
             'payment_method' => 'Kad Inden',
         ]);
     }
+
+    public function test_smartpay_sample_xls_download_works(): void
+    {
+        $upf = User::create([
+            'name' => 'Aizat bin Ahmad',
+            'email' => 'upf@akademisains.gov.my',
+            'password' => Hash::make('password123'),
+            'role' => 'upf',
+            'is_active' => true,
+        ]);
+
+        $response = $this->actingAs($upf)->get(route('fuel.import.sample'));
+
+        $response->assertStatus(200);
+        $response->assertHeader('Content-Disposition', 'attachment; filename="contoh-smartpay-petronas.xls"');
+        $response->assertSee('VHA4950');
+        $response->assertSee('PRIMAX 95');
+    }
 }

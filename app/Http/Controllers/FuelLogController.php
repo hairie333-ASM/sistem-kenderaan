@@ -10,6 +10,7 @@ use App\Models\VehicleRequest;
 use App\Services\SmartPayImportService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 
 class FuelLogController extends Controller
@@ -124,6 +125,70 @@ class FuelLogController extends Controller
     public function importSmartPayView(): View
     {
         return view('fuel.import', ['previewRows' => null]);
+    }
+
+    /**
+     * Download sample PETRONAS SmartPay .xls template matching real SmartPay format.
+     */
+    public function downloadSmartPaySample(): Response
+    {
+        $html = <<<'HTML'
+<html xmlns:x="urn:schemas-microsoft-com:office:excel">
+<head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"></head>
+<body>
+<table border="1">
+    <tr><th colspan="10">PETRONAS SMARTPAY - VEHICLE ANALYSIS / INVOICE REPORT (CONTOH)</th></tr>
+    <tr>
+        <th>VEHICLE REGISTRATION NO.</th>
+        <th>DATE</th>
+        <th>TIME</th>
+        <th>TAX INVOICE NO.</th>
+        <th>LOCATION</th>
+        <th>DRIVER</th>
+        <th>ODOMETER</th>
+        <th>PRODUCT</th>
+        <th>QTY</th>
+        <th>PURCHASE AMOUNT (RM)</th>
+    </tr>
+    <tr>
+        <td>VHA4950</td><td>04/11/2026</td><td>17:03:39</td><td>000000000000</td>
+        <td>PS R&amp;R SERI KEMBANGAN (U)</td><td>AKADEMI SAINS MALAYSIA</td>
+        <td>0000062901</td><td>PRIMAX 95</td><td>44.150</td><td>195.14</td>
+    </tr>
+    <tr>
+        <td>VHA4951</td><td>03/11/2026</td><td>12:37:01</td><td>000000000000</td>
+        <td>PSS KL-KARAK Setapak Gombak</td><td>AKADEMI SAINS MALAYSIA</td>
+        <td>0000063251</td><td>PRIMAX 95</td><td>28.215</td><td>124.71</td>
+    </tr>
+    <tr>
+        <td>VKX4949</td><td>04/11/2026</td><td>07:26:01</td><td>000000000000</td>
+        <td>PSS JLN KUCHING Mukim Batu Kuala Lumpur</td><td>MOHD ZUHAIRI ZAKBAR</td>
+        <td>0000068786</td><td>PRIMAX 95</td><td>20.721</td><td>91.59</td>
+    </tr>
+    <tr>
+        <td>VKX9595</td><td>04/11/2026</td><td>07:11:47</td><td>000000000000</td>
+        <td>PSS KM2.95 PENCHALA LINK ARAH DAMAN</td><td>MOHD AZMY ABDUL RAHMAN</td>
+        <td>0000038571</td><td>PRIMAX 95</td><td>38.370</td><td>169.60</td>
+    </tr>
+    <tr>
+        <td>W4949M</td><td>23/11/2026</td><td>08:21:54</td><td>000000000000</td>
+        <td>PSS KM2.95 PENCHALA LINK ARAH DAMAN</td><td>AKADEMI SAINS MALAYSIA</td>
+        <td>0000298754</td><td>PRIMAX 95</td><td>46.885</td><td>174.41</td>
+    </tr>
+    <tr>
+        <td>WNV2434</td><td>04/11/2026</td><td>15:37:42</td><td>000000000000</td>
+        <td>PS R&amp;R SERI KEMBANGAN (S)</td><td>ASM - WNV2434</td>
+        <td>0000011331</td><td>PRIMAX 95</td><td>39.904</td><td>176.38</td>
+    </tr>
+</table>
+</body>
+</html>
+HTML;
+
+        return response($html, 200, [
+            'Content-Type' => 'application/vnd.ms-excel; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="contoh-smartpay-petronas.xls"',
+        ]);
     }
 
     /**
