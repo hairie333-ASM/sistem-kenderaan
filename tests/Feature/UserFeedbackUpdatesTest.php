@@ -210,7 +210,13 @@ HTML;
         $preview->assertSee('195.14');
         $preview->assertSee('Sedia Diimport');
 
-        $process = $this->actingAs($upf)->post(route('fuel.import.process'));
+        preg_match('/name="import_token" value="([^"]+)"/', $preview->getContent(), $m);
+        $importToken = $m[1] ?? '';
+        $this->assertNotEmpty($importToken);
+
+        $process = $this->actingAs($upf)->post(route('fuel.import.process'), [
+            'import_token' => $importToken,
+        ]);
         $process->assertRedirect(route('fuel.index'));
 
         $this->assertSame(2, FuelLog::where('vehicle_id', $vehicle->id)->count());

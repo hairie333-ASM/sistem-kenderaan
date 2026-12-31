@@ -67,6 +67,7 @@
                 @if($readyCount > 0)
                     <form method="POST" action="{{ route('fuel.import.process') }}">
                         @csrf
+                        <input type="hidden" name="import_token" value="{{ $importToken ?? '' }}">
                         <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-md transition flex items-center gap-2">
                             <i class="fa-solid fa-cloud-arrow-up"></i> Sahkan & Import {{ $readyCount }} Rekod
                         </button>

@@ -11,6 +11,8 @@ use App\Services\SmartPayImportService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class FuelLogController extends Controller
@@ -218,9 +220,10 @@ HTML;
         }
 
         $importableRows = array_values(array_filter($previewRows, fn ($r) => $r['can_import']));
-        session(['smartpay_import_rows' => $importableRows]);
+        $importToken = Str::random(32);
+        Cache::put("smartpay_import_{$importToken}", $importableRows, now()->addMinutes(30));
 
-        return view('fuel.import', compact('previewRows'));
+        return view('fuel.import', compact('previewRows', 'importToken'));
     }
 
     /**
@@ -228,7 +231,8 @@ HTML;
      */
     public function importSmartPayProcess(Request $request): RedirectResponse
     {
-        $rows = session()->pull('smartpay_import_rows', []);
+        $importToken = (string) $request->input('import_token', '');
+        $rows = $importToken !== '' ? Cache::pull("smartpay_import_{$importToken}", []) : [];
 
         if (empty($rows)) {
             return redirect()->route('fuel.import')->with('error', 'Tiada rekod SmartPay untuk diimport atau sesi pratonton telah tamat.');
